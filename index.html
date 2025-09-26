@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Jurnal CERMIN DIGITAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .journal-card, .auth-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .journal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            margin-left: -125px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            z-index: 50;
+            left: 50%;
+            bottom: 30px;
+            opacity: 0;
+            transition: opacity 0.5s linear;
+        }
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+        /* Menyembunyikan elemen secara default */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- === KONTEN APLIKASI UTAMA (AWALNYA TERSEMBUNYI) === -->
+    <div id="appContainer" class="hidden">
+        <div class="container mx-auto p-4 md:p-8">
+            <header class="text-center mb-8 md:mb-12">
+                <div class="flex justify-between items-center">
+                    <div></div> <!-- Spacer -->
+                    <div class="flex-grow">
+                        <h1 class="text-3xl md:text-4xl font-bold text-slate-800">Jurnal CERMIN DIGITAL</h1>
+                        <p class="mt-2 text-md md:text-lg text-slate-600">Cermati, Evaluasi, Refleksi Mandiri secara Inovatif dan Nyata</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-slate-600">Selamat datang, <strong id="userName"></strong>!</p>
+                        <button id="logoutButton" class="text-sm text-blue-600 hover:underline">Logout</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                 <!-- Kolom Formulir Jurnal -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-2xl font-semibold mb-6 border-b pb-4">Tulis Refleksi Baru</h2>
+                    <form id="journalForm" class="space-y-6">
+                        <!-- ... Konten formulir sama seperti sebelumnya ... -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="tanggal" class="block text-sm font-medium text-slate-700 mb-1">Tanggal Mengajar</label>
+                                <input type="date" id="tanggal" name="tanggal" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="mapel" class="block text-sm font-medium text-slate-700 mb-1">Mata Pelajaran & Kelas</label>
+                                <input type="text" id="mapel" name="mapel" placeholder="Contoh: Matematika Kelas 4" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-medium text-slate-800 mb-2">Refleksi Kritis (Fokus Perbaikan)</h3>
+                            <div class="space-y-4 bg-slate-50 p-4 rounded-lg">
+                                <div>
+                                    <label for="manajemenKelas" class="block text-sm font-medium text-slate-700 mb-1">1. Manajemen Kelas</label>
+                                    <textarea id="manajemenKelas" name="manajemenKelas" rows="4" placeholder="Momen apa yang paling menantang dalam mengelola kelas hari ini? Apa strategi yang saya coba dan bagaimana hasilnya?" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                                </div>
+                                <div>
+                                    <label for="dukunganPsikologis" class="block text-sm font-medium text-slate-700 mb-1">2. Dukungan Psikologis</label>
+                                    <textarea id="dukunganPsikologis" name="dukunganPsikologis" rows="4" placeholder="Siswa mana yang tampak membutuhkan perhatian lebih? Bentuk dukungan/apresiasi apa yang berhasil saya berikan hari ini?" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-medium text-slate-800 mb-2">Praktik Baik & Inovasi</h3>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <label for="praktikBaik" class="block text-sm font-medium text-green-800 mb-1">Apa satu hal yang berjalan sangat baik di kelas saya hari ini dan mengapa?</label>
+                                <textarea id="praktikBaik" name="praktikBaik" rows="4" placeholder="Contoh: Penggunaan media 'kartu misteri' berhasil meningkatkan antusiasme siswa." required class="w-full px-3 py-2 border border-green-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <button type="submit" class="bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
+                                Simpan Refleksi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <!-- Kolom Riwayat Jurnal -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h2 class="text-2xl font-semibold mb-6 border-b pb-4">Riwayat Jurnal Refleksi</h2>
+                    <div id="journalHistory" class="space-y-6 max-h-[80vh] overflow-y-auto pr-2">
+                        <p id="emptyState" class="text-center text-slate-500 py-10">Belum ada jurnal yang tersimpan. Mulailah menulis refleksi pertama Anda!</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- === KONTEN AUTENTIKASI (AWALNYA TERLIHAT) === -->
+    <div id="authContainer">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="w-full max-w-md">
+                <!-- FORM LOGIN -->
+                <div id="loginView" class="auth-card bg-white p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-center text-slate-800 mb-1">Selamat Datang Kembali</h2>
+                    <p class="text-center text-slate-500 mb-6">Silakan login untuk melanjutkan</p>
+                    <form id="loginForm" class="space-y-4">
+                        <div>
+                            <label for="loginEmail" class="block text-sm font-medium text-slate-700">Email</label>
+                            <input type="email" id="loginEmail" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="loginPassword" class="block text-sm font-medium text-slate-700">Password</label>
+                            <input type="password" id="loginPassword" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition duration-200">Login</button>
+                    </form>
+                    <p class="text-center text-sm text-slate-600 mt-6">
+                        Belum punya akun? <a href="#" id="showRegister" class="font-medium text-blue-600 hover:underline">Daftar di sini</a>
+                    </p>
+                </div>
+
+                <!-- FORM DAFTAR -->
+                <div id="registerView" class="auth-card bg-white p-8 rounded-2xl shadow-lg hidden">
+                    <h2 class="text-2xl font-bold text-center text-slate-800 mb-1">Buat Akun Baru</h2>
+                    <p class="text-center text-slate-500 mb-6">Isi data di bawah untuk mendaftar</p>
+                    <form id="registerForm" class="space-y-4">
+                        <div>
+                            <label for="registerName" class="block text-sm font-medium text-slate-700">Nama Lengkap</label>
+                            <input type="text" id="registerName" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="registerEmail" class="block text-sm font-medium text-slate-700">Email</label>
+                            <input type="email" id="registerEmail" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="registerPassword" class="block text-sm font-medium text-slate-700">Password</label>
+                            <input type="password" id="registerPassword" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white font-semibold py-3 rounded-lg hover:bg-green-700 transition duration-200">Daftar</button>
+                    </form>
+                    <p class="text-center text-sm text-slate-600 mt-6">
+                        Sudah punya akun? <a href="#" id="showLogin" class="font-medium text-blue-600 hover:underline">Login di sini</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Pesan notifikasi</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // === ELEMEN DOM ===
+    const appContainer = document.getElementById('appContainer');
+    const authContainer = document.getElementById('authContainer');
+    const loginView = document.getElementById('loginView');
+    const registerView = document.getElementById('registerView');
+    const journalForm = document.getElementById('journalForm');
+    const journalHistory = document.getElementById('journalHistory');
+    const emptyState = document.getElementById('emptyState');
+    const toast = document.getElementById('toast');
+    const logoutButton = document.getElementById('logoutButton');
+
+    let currentUser = null;
+
+    // === KONFIGURASI WEBAPP ===
+    // URL Web App dari Google Apps Script Anda
+    const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwLEcXlNBD9BVGVGHBvnVwrswF6rYppS4lCe6FvZd7UoRS0E0312TUh-7Pa26IwcQDk/exec';
+    
+    // Set 'true' untuk selalu menggunakan API. Set 'false' untuk tes menggunakan localStorage
+    const USE_API = true; 
+
+    // === FUNGSI UTILITAS ===
+    const showToast = (message, isError = false) => {
+        toast.textContent = message;
+        toast.style.backgroundColor = isError ? '#ef4444' : '#333';
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    };
+
+    // Fungsi-fungsi lain (fallback, manajemen view, dll. tidak diubah)
+    // ... (kode dari `getUsersLocal` hingga `showAppView` tetap sama) ...
+    const getUsersLocal = () => JSON.parse(localStorage.getItem('cerminUsers')) || [];
+    const saveUsersLocal = (users) => localStorage.setItem('cerminUsers', JSON.stringify(users));
+
+    const getJournalsLocal = () => {
+        if (!currentUser) return [];
+        const key = `cerminJournals_${currentUser.email}`;
+        return JSON.parse(localStorage.getItem(key)) || [];
+    };
+
+    const saveJournalsLocal = (journals) => {
+        if (!currentUser) return;
+        const key = `cerminJournals_${currentUser.email}`;
+        localStorage.setItem(key, JSON.stringify(journals));
+    };
+
+    const tryAPI = async (apiCall, fallbackCall, successMessage = '', errorMessage = 'Terjadi kesalahan') => {
+        if (!USE_API) {
+            try {
+                const result = fallbackCall();
+                if (successMessage) showToast(successMessage);
+                return result;
+            } catch (error) {
+                showToast(error.message, true);
+                return { success: false, message: error.message };
+            }
+        }
+
+        try {
+            const result = await apiCall();
+            if (result && result.success) {
+                if (successMessage) showToast(successMessage);
+                return result;
+            } else {
+                throw new Error(result?.message || 'API Error');
+            }
+        } catch (error) {
+            console.error('API Error:', error);
+            showToast(`${errorMessage}: ${error.message}`, true);
+            return { success: false, message: error.message };
+        }
+    };
+    
+    const showAuthView = (view = 'login') => {
+        authContainer.classList.remove('hidden');
+        appContainer.classList.add('hidden');
+        if (view === 'login') {
+            loginView.classList.remove('hidden');
+            registerView.classList.add('hidden');
+        } else {
+            loginView.classList.add('hidden');
+            registerView.classList.remove('hidden');
+        }
+    };
+
+    const showAppView = async (user) => {
+        currentUser = user;
+        document.getElementById('userName').textContent = user.name;
+        authContainer.classList.add('hidden');
+        appContainer.classList.remove('hidden');
+        await renderJournals();
+    };
+
+    // === LOGIKA AUTENTIKASI (API-first) ===
+    const apiRequest = async (bodyPayload) => {
+        const response = await fetch(WEBAPP_URL, {
+            method: 'POST',
+            // Opsi 'mode: cors' tidak diperlukan karena Google Script menanganinya
+            body: JSON.stringify(bodyPayload) 
+        });
+        // Tidak perlu header Content-Type karena Google Script cukup pintar untuk menanganinya
+        return await response.json();
+    };
+
+    const registerUser = (name, email, password) => apiRequest({ action: 'register', name, email, password });
+    const loginUser = (email, password) => apiRequest({ action: 'login', email, password });
+    
+    const registerUserLocal = (name, email, password) => {
+        const users = getUsersLocal();
+        if (users.find(u => u.email === email)) {
+            throw new Error('Email ini sudah terdaftar.');
+        }
+        users.push({ name, email, password, verified: true });
+        saveUsersLocal(users);
+        return { success: true, message: 'Akun berhasil dibuat!' };
+    };
+
+    const loginUserLocal = (email, password) => {
+        const users = getUsersLocal();
+        const user = users.find(u => u.email === email && u.password === password);
+        if (user) {
+            return { success: true, user: user };
+        }
+        throw new Error('Email atau password salah.');
+    };
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('registerName').value;
+        const email = document.getElementById('registerEmail').value;
+        const password = document.getElementById('registerPassword').value;
+
+        const result = await tryAPI(
+            () => registerUser(name, email, password),
+            () => registerUserLocal(name, email, password),
+            'Akun berhasil dibuat! Silakan login.',
+            'Gagal membuat akun'
+        );
+
+        if (result.success) {
+            showAuthView('login');
+            document.getElementById('registerForm').reset();
+        }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+
+        const result = await tryAPI(
+            () => loginUser(email, password),
+            () => loginUserLocal(email, password),
+            '',
+            'Gagal login'
+        );
+        
+        if (result.success && result.user) {
+            // Di Google Script, kolom 'verified' mungkin berupa boolean atau string "TRUE"/"FALSE"
+            if (result.user.verified === true || result.user.verified === 'TRUE') {
+                sessionStorage.setItem('currentUser', JSON.stringify(result.user));
+                showAppView(result.user);
+            } else {
+                showToast('Akun Anda belum diverifikasi oleh administrator.', true);
+            }
+        }
+    });
+    
+    logoutButton.addEventListener('click', () => {
+        sessionStorage.removeItem('currentUser');
+        currentUser = null;
+        showAuthView('login');
+    });
+
+    // === LOGIKA JURNAL (API-first) ===
+    const getJournals = () => {
+        if (!currentUser) return Promise.resolve([]);
+        const apiCall = async () => {
+            const result = await apiRequest({ action: 'getJournals', userEmail: currentUser.email });
+            return result.success ? result.journals : [];
+        };
+        const fallbackCall = () => getJournalsLocal();
+        return tryAPI(apiCall, fallbackCall, '', 'Gagal memuat jurnal');
+    };
+
+    const saveJournal = (journalData) => {
+        if (!currentUser) return Promise.resolve({ success: false });
+        const apiCall = () => apiRequest({ action: 'saveJournal', userEmail: currentUser.email, journalData });
+        const fallbackCall = () => {
+            const journals = getJournalsLocal();
+            journals.push(journalData);
+            saveJournalsLocal(journals);
+            return { success: true };
+        };
+        return tryAPI(apiCall, fallbackCall, 'Refleksi berhasil disimpan!', 'Gagal menyimpan refleksi');
+    };
+
+    const deleteJournalAPI = (journalId) => {
+        if (!currentUser) return Promise.resolve({ success: false });
+        const apiCall = () => apiRequest({ action: 'deleteJournal', userEmail: currentUser.email, journalId });
+        const fallbackCall = () => {
+            let journals = getJournalsLocal();
+            journals = journals.filter(j => j.id !== journalId);
+            saveJournalsLocal(journals);
+            return { success: true };
+        };
+        return tryAPI(apiCall, fallbackCall, 'Jurnal berhasil dihapus!', 'Gagal menghapus jurnal');
+    };
+
+    const updateFeedback = (journalId, feedback) => {
+        if (!currentUser) return Promise.resolve({ success: false });
+        const apiCall = () => apiRequest({ action: 'updateFeedback', userEmail: currentUser.email, journalId, feedback });
+        const fallbackCall = () => {
+            let journals = getJournalsLocal();
+            const journalIndex = journals.findIndex(j => j.id === journalId);
+            if (journalIndex !== -1) {
+                journals[journalIndex].feedback = feedback;
+                saveJournalsLocal(journals);
+                return { success: true };
+            }
+            return { success: false };
+        };
+        return tryAPI(apiCall, fallbackCall, 'Umpan balik berhasil dikirim!', 'Gagal mengirim umpan balik');
+    };
+    
+    // ... (Fungsi `renderJournals` dan event listener lainnya tetap sama) ...
+    const renderJournals = async () => {
+        journalHistory.innerHTML = '<p class="text-center text-slate-500 py-10">Memuat jurnal...</p>';
+        try {
+            const journals = await getJournals();
+            journals.sort((a, b) => new Date(b.submitDate) - new Date(a.submitDate));
+
+            journalHistory.innerHTML = '';
+            if (journals.length === 0) {
+                journalHistory.innerHTML = '<p id="emptyState" class="text-center text-slate-500 py-10">Belum ada jurnal yang tersimpan. Mulailah menulis refleksi pertama Anda!</p>';
+            } else {
+                journals.forEach(journal => {
+                    const card = document.createElement('div');
+                    card.className = 'journal-card bg-white border border-slate-200 p-5 rounded-xl shadow-sm';
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-800">${journal.mapel}</h3>
+                                <p class="text-sm text-slate-500">${new Date(journal.tanggal).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                            </div>
+                            <button onclick="deleteJournal('${journal.id}')" class="text-slate-400 hover:text-red-500 transition-colors text-2xl font-bold">&times;</button>
+                        </div>
+                        <div class="space-y-4">
+                            <div><h4 class="font-semibold text-slate-700">Manajemen Kelas:</h4><p class="text-slate-600 whitespace-pre-wrap">${journal.manajemenKelas}</p></div>
+                            <div><h4 class="font-semibold text-slate-700">Dukungan Psikologis:</h4><p class="text-slate-600 whitespace-pre-wrap">${journal.dukunganPsikologis}</p></div>
+                            <div class="bg-green-50 p-3 rounded-lg"><h4 class="font-semibold text-green-800">Praktik Baik:</h4><p class="text-green-700 whitespace-pre-wrap">${journal.praktikBaik}</p></div>
+                            <div class="mt-4 pt-4 border-t border-slate-200">
+                                 <h4 class="font-semibold text-blue-800 mb-2">Umpan Balik Kepala Sekolah (Interaktif):</h4>
+                                 <div id="feedback-display-${journal.id}" class="text-blue-700 bg-blue-50 p-3 rounded-lg italic ${journal.feedback ? '' : 'hidden'}">${journal.feedback || ''}</div>
+                                 <textarea id="feedback-input-${journal.id}" rows="2" placeholder="Tulis umpan balik di sini..." class="w-full mt-2 px-3 py-2 border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${journal.feedback ? 'hidden' : ''}"></textarea>
+                                 <div class="text-right mt-2">
+                                     <button onclick="submitFeedback('${journal.id}')" class="bg-blue-100 text-blue-700 text-sm font-semibold px-4 py-1 rounded-md hover:bg-blue-200 ${journal.feedback ? 'hidden' : ''}">Kirim</button>
+                                     <button onclick="editFeedback('${journal.id}')" class="bg-yellow-100 text-yellow-700 text-sm font-semibold px-4 py-1 rounded-md hover:bg-yellow-200 ${journal.feedback ? '' : 'hidden'}">Ubah</button>
+                                 </div>
+                            </div>
+                        </div>
+                    `;
+                    journalHistory.appendChild(card);
+                });
+            }
+        } catch (error) {
+            journalHistory.innerHTML = '<p class="text-center text-red-500 py-10">Terjadi kesalahan saat memuat jurnal. Silakan coba lagi.</p>';
+        }
+    };
+    
+    journalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newJournal = {
+            id: `jurnal-${Date.now()}`,
+            tanggal: document.getElementById('tanggal').value,
+            mapel: document.getElementById('mapel').value,
+            manajemenKelas: document.getElementById('manajemenKelas').value,
+            dukunganPsikologis: document.getElementById('dukunganPsikologis').value,
+            praktikBaik: document.getElementById('praktikBaik').value,
+            submitDate: new Date().toISOString(),
+            feedback: ''
+        };
+
+        const result = await saveJournal(newJournal);
+        if (result.success) {
+            journalForm.reset();
+            await renderJournals();
+        }
+    });
+
+    window.deleteJournal = async (id) => {
+        if (confirm('Apakah Anda yakin ingin menghapus jurnal ini?')) {
+            const result = await deleteJournalAPI(id);
+            if (result.success) {
+                await renderJournals();
+            }
+        }
+    };
+
+    window.submitFeedback = async (id) => {
+        const feedbackInput = document.getElementById(`feedback-input-${id}`);
+        const feedbackText = feedbackInput.value.trim();
+        if (feedbackText) {
+            const result = await updateFeedback(id, feedbackText);
+            if (result.success) {
+                await renderJournals();
+            }
+        }
+    };
+
+    window.editFeedback = (id) => {
+        const feedbackDisplay = document.getElementById(`feedback-display-${id}`);
+        const feedbackInput = document.getElementById(`feedback-input-${id}`);
+        const buttonsDiv = feedbackInput.nextElementSibling;
+        const submitButton = buttonsDiv.children[0];
+        const editButton = buttonsDiv.children[1];
+
+        feedbackInput.value = feedbackDisplay.textContent;
+        feedbackDisplay.classList.add('hidden');
+        feedbackInput.classList.remove('hidden');
+        submitButton.classList.remove('hidden');
+        editButton.classList.add('hidden');
+    };
+    document.getElementById('showRegister').addEventListener('click', (e) => { e.preventDefault(); showAuthView('register'); });
+    document.getElementById('showLogin').addEventListener('click', (e) => { e.preventDefault(); showAuthView('login'); });
+
+    // === INISIALISASI APLIKASI ===
+    const savedUser = sessionStorage.getItem('currentUser');
+    if (savedUser) {
+        showAppView(JSON.parse(savedUser));
+    } else {
+        showAuthView('login');
+    }
+
+    // === DEBUG INFO ===
+    console.log('Jurnal CERMIN DIGITAL - Status:', USE_API ? 'Menggunakan Google Apps Script API' : 'Menggunakan localStorage (fallback)');
+    if (USE_API) {
+        console.log('WebApp URL:', WEBAPP_URL);
+    }
+});
+</script>
+
+</body>
+</html>
